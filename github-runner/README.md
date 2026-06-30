@@ -27,8 +27,11 @@ The **Runners** field is a list. Each entry is one runner:
 | `labels` | Comma-separated. Workflows match via `runs-on:`. Keep `self-hosted,linux,x64` at minimum. |
 | `registration_token` | One-time token from GitHub. Only needed on first start of this entry. |
 
-`workdir_base` (default `/data/_work`) — parent for each runner's job
-work directory (`/data/_work/<name>/`).
+`workdir_base` (effective default `/work`) — parent for each runner's job
+work directory (`/work/<name>/`). As of v3.0.6 this lives in the ephemeral
+container layer (not in `/data`), so it stays out of HAOS backups. The
+legacy literal `/data/_work` is honoured as a sentinel meaning "use the new
+default"; set any other value to override.
 
 ### Getting a registration token
 
@@ -53,21 +56,13 @@ before pasting.
 | You delete the runner in GitHub's UI | **Yes** for that specific runner — credentials revoked server-side |
 | You add a NEW entry to the `runners` list | **Yes** for the new entry — no credentials yet |
 
-## v1.x → v2.x upgrade
+## Upgrading from v1.x
 
-If you're upgrading from v1.x:
-1. Your existing config (single runner via the legacy fields
-   `github_repo`, `github_runner_token`, `runner_name`, `runner_labels`)
-   keeps working. The launch script synthesises a single-element runners
-   list from them on every start.
-2. To add a second runner, populate the `runners` list with at least the
-   existing runner (copy its name/repo/labels — token can be blank if
-   it's the runner already registered). Then add the new entry.
-3. The launch script migrates your v1.x credentials from
-   `/data/runner-credentials/.credentials` to
-   `/data/runner-credentials/<first-runner-name>/.credentials` on first
-   v2.x start — no token re-paste required.
-4. The legacy fields will be removed in v3.0.0.
+The legacy single-runner fields (`github_repo`, `github_runner_token`,
+`runner_name`, `runner_labels`) were removed in v3.0.0. The `runners:`
+list is now the only supported config. To migrate a v1.x install, add an
+entry to the `runners:` list for each runner (name/repo/labels) and paste
+a fresh `registration_token` per entry.
 
 ## Logs
 
@@ -95,5 +90,5 @@ distinguish each runner's output.
 | `[<name>] Registration failed.` | Token expired (>1h) or wrong repo. Regenerate, paste, restart. |
 | Multiple runners but only one shows up in GitHub | Check the Log tab for per-runner errors — output is prefixed `[<name>]`. |
 | `[<name>] No persisted credentials and no registration token` | First start of a new entry needs a token. Add one and Save. |
-| Disk usage growing | Each runner's `/data/_work/<name>/` accumulates workflow artifacts. Stop add-on, clean up manually, restart. |
+| Disk usage growing | Each runner's `/work/<name>/` accumulates workflow artifacts. It's ephemeral (cleared on container recreation); to reclaim space sooner, Stop add-on, clean up manually, restart. |
 | Slow rebuild after Update | First container start after Update re-creates `/opt/runners/<name>/` per entry (~600MB each). Subsequent restarts are fast. |
