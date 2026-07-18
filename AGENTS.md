@@ -15,35 +15,17 @@ exhausted its hosted Actions budget; this add-on is the relief valve.
 
 ---
 
-## Parallel work
+## Local rules
 
-Parallel tasks run as background agents (Agent tool, `run_in_background`, worktree
-isolation) — the spawn-chit system is retired (2026-07-18). No `[chit/…]` prefixes on
-new commits. `MASTER-TO-CHIT.md` / `CHIT-TO-MASTER.md` are obsolete; delete them if
-present anywhere in the tree.
+Repo-specific instructions given in chat get recorded here, dated, per the global
+file's §14 promotion-review process. Nothing has been given yet — empty until then.
 
 ---
 
-## Operating protocol — read and follow every session
+## Project state
 
-**At session start (before anything else):**
-1. Read this AGENTS.md, including the "Current State" and "Next Steps" sections below.
-2. Read the most recent [DEVLOG.md](DEVLOG.md) entries to recover what was in progress and why.
-3. Briefly restate the current state and the next step before continuing.
-
-**While working — checkpoint continuously (assume the machine can die at any moment):**
-- After each meaningful decision or unit of work, append a dated entry to
-  [DEVLOG.md](DEVLOG.md): what changed, why, what's next.
-- Commit frequently, in small commits with clear messages. Never leave a large amount
-  of uncommitted work in the tree.
-- Keep "Current State" and "Next Steps" below accurate — they are the single source of
-  truth for where the project is.
-
-**On "checkpoint" or before wrapping up:** update "Current State" / "Next Steps", write
-a dated DEVLOG entry, commit and push.
-
-**Recovery after a restart:** if the session resumes, continue from the transcript;
-otherwise a fresh session reads this file + DEVLOG and picks up from there.
+*(Kept current per the global file's context-durability protocol — this is the data
+that protocol operates on, not a restatement of the protocol itself.)*
 
 ### Current State
 <!-- Keep updated. What's done, what's in flight right now. -->
