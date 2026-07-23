@@ -3,17 +3,21 @@
 # Start one or more GitHub Actions runners (v2.0.0+).
 #
 # Config model:
-#   - The `runners:` array in /data/options.json is the canonical source.
+#   - The `runners:` array in /data/options.json is the ONLY config source.
 #     Each entry registers an independent runner against its named repo.
-#   - Legacy single-runner fields (github_repo, runner_name, ...) are honoured
-#     as a fallback when `runners:` is empty — preserves v1.x → v2.x upgrades
-#     without user intervention.
+#   - An empty `runners:` list is a fatal error (see the RUNNER_COUNT==0
+#     check below). The legacy single-runner fields were removed in v3.0.0;
+#     there is no fallback.
 #
 # Per-runner layout:
 #   /opt/runner/                       template installation (built into image)
 #   /opt/runners/<name>/               per-instance installation (cp -r from template)
 #   /data/runner-credentials/<name>/   persisted credentials (survives container recreation)
-#   /data/_work/<name>/                working directory for jobs
+#   /work/<name>/                      working directory for jobs (v3.0.6+:
+#                                      ephemeral container layer, NOT in /data,
+#                                      so HAOS backups stay small)
+#   /data/cache/...                    persisted SDK + dependency caches
+#                                      (RUNNER_TOOL_CACHE, PUB_CACHE, etc.)
 #
 # Process model:
 #   Each runner runs `./run.sh` in a background subshell. The supervisor `wait`s

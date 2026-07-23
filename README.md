@@ -37,7 +37,10 @@ runners:
     repo: youruser/yourrepo
     labels: self-hosted,linux,x64,haos
     registration_token: <PASTE_FRESH_TOKEN>
-workdir_base: /data/_work
+# workdir_base is optional. The effective default is /work/<name>/ (an
+# ephemeral container-layer dir, kept out of /data so HAOS backups stay
+# small). The legacy literal /data/_work is treated as a sentinel meaning
+# "use the new default" — leave it unset unless you need a custom path.
 ```
 
 To generate a token: target repo → **Settings → Actions → Runners →
@@ -102,7 +105,7 @@ on next restart. Existing runners are untouched.
 
 | Field | Default | Notes |
 |---|---|---|
-| `workdir_base` | `/data/_work` | Parent dir for each runner's `_work` folder |
+| `workdir_base` | `/work` (effective) | Parent dir for each runner's job work folder (`/work/<name>/`). Ephemeral container layer, not in `/data`, so it stays out of HAOS backups. The legacy literal `/data/_work` is honoured as a sentinel meaning "use the new default"; set any other value to override. |
 
 (v3.0.0 dropped the legacy single-runner fields that v1.x → v2.x
 carried forward. The `runners:` list is now the only way to configure
@@ -171,7 +174,7 @@ configured.
 | `[<name>] Registration failed.` | Token expired (>1h) or wrong repo. Regenerate, paste, restart. |
 | One runner shows up but another doesn't | Per-runner errors are prefixed `[<name>]` in the Log tab — look for the missing one. |
 | All runners offline after Update | Image rebuild wiped `/opt/runners/`. Should auto-recover by restoring from `/data/runner-credentials/<name>/`. If it doesn't, the per-runner credentials may be missing — paste fresh tokens. |
-| Disk filling up | Each runner's `/data/_work/<name>/` accumulates. Stop add-on, clean up manually, restart. |
+| Disk filling up | Each runner's `/work/<name>/` accumulates. It's ephemeral (cleared on container recreation), but to reclaim space sooner: Stop add-on, clean up manually, restart. |
 
 ## Repository layout
 
