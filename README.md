@@ -37,8 +37,10 @@ runners:
     repo: youruser/yourrepo
     labels: self-hosted,linux,x64,haos
     registration_token: <PASTE_FRESH_TOKEN>
-workdir_base: /data/_work
 ```
+
+(`workdir_base` can stay at its default — see the configuration
+reference below.)
 
 To generate a token: target repo → **Settings → Actions → Runners →
 New self-hosted runner → Linux** → copy the value after `--token` on
@@ -93,8 +95,8 @@ on next restart. Existing runners are untouched.
 
 | Field | Type | Notes |
 |---|---|---|
-| `name` | string | Unique runner name (also the directory name in `/data/runner-credentials/`) |
-| `repo` | string | `owner/repo` of the target GitHub repository |
+| `name` | string | Unique runner name (also the directory name in `/data/runner-credentials/`). Must match `^[A-Za-z0-9_-]+$` (v3.0.7 validation — unsafe names are skipped) |
+| `repo` | string | `owner/repo` of the target GitHub repository (plain `owner/name` shape — v3.0.7 validation) |
 | `labels` | string | Comma-separated labels for `runs-on:` matching |
 | `registration_token` | password | One-time token from GitHub — only used on first start of this entry |
 
@@ -102,7 +104,7 @@ on next restart. Existing runners are untouched.
 
 | Field | Default | Notes |
 |---|---|---|
-| `workdir_base` | `/data/_work` | Parent dir for each runner's `_work` folder |
+| `workdir_base` | `/data/_work` (sentinel) | Parent dir for job work trees. Since v3.0.6 the legacy default value `/data/_work` is treated as "unset" — the actual work base is then `/work` (ephemeral container storage, excluded from HAOS backups). Any other value is used as-is. SDK/dependency caches persist separately under `/data/cache/`. |
 
 (v3.0.0 dropped the legacy single-runner fields that v1.x → v2.x
 carried forward. The `runners:` list is now the only way to configure
@@ -171,14 +173,18 @@ configured.
 | `[<name>] Registration failed.` | Token expired (>1h) or wrong repo. Regenerate, paste, restart. |
 | One runner shows up but another doesn't | Per-runner errors are prefixed `[<name>]` in the Log tab — look for the missing one. |
 | All runners offline after Update | Image rebuild wiped `/opt/runners/`. Should auto-recover by restoring from `/data/runner-credentials/<name>/`. If it doesn't, the per-runner credentials may be missing — paste fresh tokens. |
-| Disk filling up | Each runner's `/data/_work/<name>/` accumulates. Stop add-on, clean up manually, restart. |
+| Disk filling up | The work tree (`/work/<name>/`) is ephemeral — wiped whenever the container is recreated. Caches under `/data/cache/` persist by design and are small. Pre-v3.0.6 installs may have an orphaned `/data/_work/` — safe to delete. |
 
 ## Repository layout
 
 ```
 .
 ├── README.md                  ← this file
-├── CLAUDE.md                  ← context for AI assistants
+├── AGENTS.md                  ← project rules + reference (AI-assistant context)
+├── CLAUDE.md                  ← pointer to AGENTS.md
+├── DEVLOG.md                  ← dated work log
+├── ISSUES.md                  ← backlog / open work
+├── docs/archive/              ← superseded docs (historical only)
 ├── repository.yaml            ← HAOS add-on repo manifest
 └── github-runner/             ← the add-on package
     ├── config.yaml            ← metadata + options schema

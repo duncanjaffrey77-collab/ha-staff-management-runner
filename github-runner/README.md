@@ -22,13 +22,18 @@ The **Runners** field is a list. Each entry is one runner:
 
 | Field | Notes |
 |---|---|
-| `name` | Display name in GitHub's Runners list. Must be unique within this add-on. |
-| `repo` | `owner/repo` — any repo where you have admin access |
+| `name` | Display name in GitHub's Runners list. Must be unique within this add-on and match `^[A-Za-z0-9_-]+$` (v3.0.7 — entries with unsafe names are skipped with a log error). |
+| `repo` | `owner/repo` — any repo where you have admin access. Must be the plain `owner/name` shape (v3.0.7 validation). |
 | `labels` | Comma-separated. Workflows match via `runs-on:`. Keep `self-hosted,linux,x64` at minimum. |
 | `registration_token` | One-time token from GitHub. Only needed on first start of this entry. |
 
-`workdir_base` (default `/data/_work`) — parent for each runner's job
-work directory (`/data/_work/<name>/`).
+`workdir_base` — parent for each runner's job work directory. Since
+v3.0.6, leaving it at the legacy default `/data/_work` means "use the
+new default": jobs run under `/work/<name>/` (ephemeral container
+storage, kept **out** of HAOS backups). Set any other path to use that
+exact location instead. SDK and dependency caches persist separately
+under `/data/cache/`, so restarts stay fast even though the work tree
+is ephemeral.
 
 ### Getting a registration token
 
@@ -53,21 +58,19 @@ before pasting.
 | You delete the runner in GitHub's UI | **Yes** for that specific runner — credentials revoked server-side |
 | You add a NEW entry to the `runners` list | **Yes** for the new entry — no credentials yet |
 
-## v1.x → v2.x upgrade
+## Upgrading from v1.x / v2.x
 
-If you're upgrading from v1.x:
-1. Your existing config (single runner via the legacy fields
-   `github_repo`, `github_runner_token`, `runner_name`, `runner_labels`)
-   keeps working. The launch script synthesises a single-element runners
-   list from them on every start.
-2. To add a second runner, populate the `runners` list with at least the
-   existing runner (copy its name/repo/labels — token can be blank if
-   it's the runner already registered). Then add the new entry.
-3. The launch script migrates your v1.x credentials from
-   `/data/runner-credentials/.credentials` to
-   `/data/runner-credentials/<first-runner-name>/.credentials` on first
-   v2.x start — no token re-paste required.
-4. The legacy fields will be removed in v3.0.0.
+v3.0.0 **removed** the legacy single-runner fields (`github_repo`,
+`github_runner_token`, `runner_name`, `runner_labels`). The `runners`
+list is the only way to configure runners now.
+
+- Upgrading from v2.x: nothing to do — per-runner credentials under
+  `/data/runner-credentials/<name>/` carry over unchanged.
+- Upgrading directly from v1.x: flat-layout credentials
+  (`/data/runner-credentials/.credentials`) are still auto-migrated
+  into the first configured runner's slot on start, but you must
+  populate the `runners` list yourself (copy the old name/repo/labels).
+  If in doubt, just paste a fresh registration token per entry.
 
 ## Logs
 
@@ -95,5 +98,5 @@ distinguish each runner's output.
 | `[<name>] Registration failed.` | Token expired (>1h) or wrong repo. Regenerate, paste, restart. |
 | Multiple runners but only one shows up in GitHub | Check the Log tab for per-runner errors — output is prefixed `[<name>]`. |
 | `[<name>] No persisted credentials and no registration token` | First start of a new entry needs a token. Add one and Save. |
-| Disk usage growing | Each runner's `/data/_work/<name>/` accumulates workflow artifacts. Stop add-on, clean up manually, restart. |
+| Disk usage growing | SDK/dependency caches under `/data/cache/` persist by design (they're small). The work tree `/work/<name>/` is ephemeral — wiped automatically whenever the container is recreated (Stop/Start/Update). Pre-v3.0.6 installs may still have an orphaned `/data/_work/` — safe to delete. |
 | Slow rebuild after Update | First container start after Update re-creates `/opt/runners/<name>/` per entry (~600MB each). Subsequent restarts are fast. |

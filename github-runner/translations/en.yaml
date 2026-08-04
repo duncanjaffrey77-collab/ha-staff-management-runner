@@ -10,6 +10,8 @@ configuration:
   workdir_base:
     name: "Work directory base"
     description: >-
-      Parent directory under /data where each runner's _work folder is
-      created. Default /data/_work means runner "haos-nuc" works in
-      /data/_work/haos-nuc/. Persistent across restarts and image rebuilds.
+      Parent directory for each runner's _work folder. Leave at the default
+      (/data/_work) to use the v3.0.6+ layout: jobs run under /work/<name>/
+      — ephemeral, excluded from HAOS backups — while SDK and dependency
+      caches persist under /data/cache/. Set any other path to use that
+      exact location instead.

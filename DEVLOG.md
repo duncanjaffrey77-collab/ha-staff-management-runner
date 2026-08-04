@@ -5,6 +5,46 @@ live "Current State / Next Steps"; see [ISSUES.md](ISSUES.md) for the backlog.
 
 ---
 
+## 2026-08-04 — Documentation audit: re-sync user-facing docs with v3.0.6/v3.0.7 reality
+
+**What:** Full docs audit against the run script, Dockerfile, config.yaml, build.yaml,
+and git history (latest tag v3.0.7 = config.yaml `version:` — consistent). Drift found
+and fixed:
+- [github-runner/README.md](github-runner/README.md) (in-UI tab): still documented the
+  v1.x legacy fields as working and their removal as future ("will be removed in
+  v3.0.0" — v3.0.0 shipped long ago); still described the job work dir as
+  `/data/_work/<name>/` (superseded by the v3.0.6 hybrid layout: `/work/<name>/`
+  ephemeral + `/data/cache/` persistent); disk-usage troubleshooting row pointed at
+  the old path. All rewritten. Added the v3.0.7 name/repo validation rules to the
+  field table.
+- [github-runner/translations/en.yaml](github-runner/translations/en.yaml):
+  `workdir_base` help text claimed the work dir lives under /data and persists across
+  restarts — inverted since v3.0.6. Rewritten. Schema-key parity with config.yaml
+  verified (both keys present, no orphans either direction).
+- [README.md](README.md) (root): same `/data/_work` drift in the config example,
+  options table, and troubleshooting; repository-layout tree was missing AGENTS.md,
+  DEVLOG.md, ISSUES.md, and docs/archive/. Fixed; added v3.0.7 validation notes.
+- [AGENTS.md](AGENTS.md): layout tree was missing `.gitattributes` and
+  `docs/archive/` — added. Everything else verified accurate against the run script:
+  state-model table (all paths + env vars), 4-step boot sequence, self-heal trigger
+  patterns + 3-attempt cap, `GRACEFUL_TIMEOUT=25`, `STAGGER_SECONDS=5`, v3.0.7
+  validation regexes, runner binary pin 2.334.0, amd64-only targeting, version
+  history.
+- Verified accurate, untouched: DEVLOG (the 2026-07-18 entry's "lines 285–369" ref
+  still brackets the stagger + trap code), ISSUES, repository.yaml (URL matches
+  `git remote get-url origin`), CLAUDE.md pointer, run-script git mode 100755, all
+  relative links, and the external staff-management ci.yml link.
+- Logged to [ISSUES.md](ISSUES.md) (docs-only scope — code untouched): two stale
+  comments in the run script header (legacy-fallback claim; `/data/_work` layout
+  line) and the trap-installed-after-spawn-loop startup-shutdown gap.
+
+**Why:** Duncan: "ensure all documention is upto date and correct." The v3.0.0
+legacy-field removal and v3.0.6 layout change had never been propagated to the
+user-facing docs.
+
+**Next:** none for docs. The run-script comment fixes ride along with the next
+code-touching release.
+
 ## 2026-07-18 — Governance migration to the 2026-07-18 standard
 
 **What:** Migrated this repo's instruction docs to the new governance standard.

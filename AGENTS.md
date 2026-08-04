@@ -30,7 +30,10 @@ that protocol operates on, not a restatement of the protocol itself.)*
 ### Current State
 <!-- Keep updated. What's done, what's in flight right now. -->
 Add-on on **v3.0.7**. Four runners live (haos-nuc, haos-nuc-surgical, haos-nuc-qcall,
-haos-nuc-spec-mapper). Governance docs migrated to the 2026-07-18 standard.
+haos-nuc-spec-mapper). Governance docs migrated to the 2026-07-18 standard. Docs audit
+2026-08-04: user-facing docs (both READMEs, translations) re-synced with the v3.0.6
+hybrid work/cache layout and the v3.0.0 legacy-field removal; two stale run-script
+comments logged to ISSUES.md (docs-only scope).
 
 ### Next Steps
 <!-- Keep updated. The very next actions to take. -->
@@ -46,11 +49,13 @@ None outstanding. See [ISSUES.md](ISSUES.md) for the open backlog.
 
 ```
 .
+├── .gitattributes             ← LF enforcement for add-on files (see file-mode caveat)
 ├── README.md                  ← user-facing install + ops guide
 ├── AGENTS.md                  ← this file (rules + project reference)
 ├── CLAUDE.md                  ← contains exactly `@AGENTS.md`
 ├── DEVLOG.md                  ← dated work log
 ├── ISSUES.md                  ← backlog / open work
+├── docs/archive/              ← superseded-doc archive (scaffold; only a README today)
 ├── repository.yaml            ← HAOS add-on repo manifest (top-level)
 └── github-runner/             ← the add-on package
     ├── Dockerfile             ← Debian Bookworm + Node 20 + wrangler + libsqlite3 + runner template
