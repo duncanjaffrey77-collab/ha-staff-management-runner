@@ -5,6 +5,36 @@ live "Current State / Next Steps"; see [ISSUES.md](ISSUES.md) for the backlog.
 
 ---
 
+## 2026-08-07 — Fifth runner documented; zero-hosted-minutes routing pattern recorded
+
+**What:** A GitHub Actions minutes audit turned up a **fifth** live runner this repo's
+docs never mentioned: `haos-nuc-gmail-connector` on
+`duncanjaffrey77-collab/claude-gmail-connector`. All five verified `status=online` via
+`gh api /repos/<owner>/<repo>/actions/runners`. Docs-only changes:
+- [AGENTS.md](AGENTS.md) "Current State": "Four runners live (…)" → five, pointing at a
+  new roster section instead of inlining the list.
+- [AGENTS.md](AGENTS.md): new **Live runner roster** section (before the state model)
+  with the full name/repo/labels table, plus a label-divergence warning —
+  `haos-nuc-gmail-connector` uses **`gmail-connector`**, not `haos`, so a `runs-on:`
+  copied from a sibling repo queues indefinitely there. Added a **zero hosted minutes**
+  subsection: gmail-connector targets `self-hosted` labels directly with no
+  `ubuntu-latest` router job and bills nothing (`/actions/runs/<id>/timing` →
+  `billable: {}`), while every other repo pays a 1-minute hosted minimum for a
+  ~4-second "Pick runner" gate. Recorded as the pattern new repos should copy.
+- Key Decisions: dated entry for the roster correction.
+- Checked both READMEs and ISSUES.md — neither README states a roster count (they are
+  generic install/ops guides with example configs), so nothing stale there. The run
+  script's "3 runners" comment and AGENTS.md's "three then-configured runners" are
+  historical/illustrative, not roster claims — left alone. No code touched, no
+  `version:` bump (docs-only, no add-on release needed).
+
+**Why:** the roster had drifted since the 2026-05-24 four-runner snapshot, and the
+minutes audit made the divergence load-bearing: label sets are no longer uniform across
+runners, and the cheapest CI routing shape was undocumented.
+
+**Next:** none. Consider migrating the other four repos off their `ubuntu-latest` gate
+jobs to eliminate the per-run 1-minute minimum — those repos' own backlogs, not this one.
+
 ## 2026-08-04 — Documentation audit: re-sync user-facing docs with v3.0.6/v3.0.7 reality
 
 **What:** Full docs audit against the run script, Dockerfile, config.yaml, build.yaml,

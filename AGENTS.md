@@ -29,8 +29,8 @@ that protocol operates on, not a restatement of the protocol itself.)*
 
 ### Current State
 <!-- Keep updated. What's done, what's in flight right now. -->
-Add-on on **v3.0.7**. Four runners live (haos-nuc, haos-nuc-surgical, haos-nuc-qcall,
-haos-nuc-spec-mapper). Governance docs migrated to the 2026-07-18 standard. Docs audit
+Add-on on **v3.0.7**. **Five** runners live — see [Live runner roster](#live-runner-roster)
+for names, repos, and labels. Governance docs migrated to the 2026-07-18 standard. Docs audit
 2026-08-04: user-facing docs (both READMEs, translations) re-synced with the v3.0.6
 hybrid work/cache layout and the v3.0.0 legacy-field removal; two stale run-script
 comments logged to ISSUES.md (docs-only scope).
@@ -42,6 +42,10 @@ None outstanding. See [ISSUES.md](ISSUES.md) for the open backlog.
 ### Key Decisions
 <!-- Running list of important decisions + rationale, so they survive restarts. -->
 - 2026-07-18 — Migrated to AGENTS.md/CLAUDE.md governance standard; retired chit machinery.
+- 2026-08-07 — Roster corrected to five runners after an Actions-minutes audit found
+  `haos-nuc-gmail-connector` live but undocumented. Recorded its divergent
+  `gmail-connector` label set and its zero-hosted-minutes routing as the pattern new
+  repos should copy — see [Live runner roster](#live-runner-roster).
 
 ---
 
@@ -133,6 +137,38 @@ git commit -m "fix: mark run script executable"
 
 The `.gitattributes` in the repo root enforces LF endings on the script and other
 add-on files, so Windows editors don't break shell scripts at the next checkout.
+
+## Live runner roster
+
+Verified online 2026-08-07 via `gh api /repos/<owner>/<repo>/actions/runners`
+(all five `status=online`):
+
+| Runner | Repo | Labels |
+|---|---|---|
+| `haos-nuc` | `duncanjaffrey77-collab/staff-management` | `self-hosted,Linux,X64,haos` |
+| `haos-nuc-surgical` | `duncanjaffrey77-collab/surgical-dashboard` | `self-hosted,Linux,X64,haos` |
+| `haos-nuc-qcall` | `duncanjaffrey77-collab/Q-Call` | `self-hosted,Linux,X64,haos` |
+| `haos-nuc-spec-mapper` | `duncanjaffrey77-collab/spec-mapper` | `self-hosted,Linux,X64,haos` |
+| `haos-nuc-gmail-connector` | `duncanjaffrey77-collab/claude-gmail-connector` | `self-hosted,Linux,X64,gmail-connector` |
+
+**Label divergence — read before writing a `runs-on:`.** The roster is *not* uniform:
+`haos-nuc-gmail-connector` carries **`gmail-connector`**, not `haos`. A workflow that
+assumes `haos` will queue indefinitely against that repo's runner (there is no hosted
+fallback). Check this table — or the repo's HA Options entry — rather than copying a
+`runs-on:` from a sibling repo. `Linux`/`X64` are auto-added by GitHub in title case;
+label matching is case-insensitive, so `linux,x64` in the options string is equivalent.
+
+### Zero hosted minutes: target `self-hosted` directly (pattern to copy)
+
+`claude-gmail-connector` points its workflow jobs straight at the `self-hosted` labels
+with **no `ubuntu-latest` router/dispatcher job**, and bills **zero** hosted minutes —
+`gh api /repos/<owner>/<repo>/actions/runs/<id>/timing` returns `billable: {}`. Every
+other repo in the roster runs a ~4-second `ubuntu-latest` "Pick runner" gate job first,
+and GitHub rounds that up to a **1-minute hosted billing minimum on every run**.
+
+New repos should copy the gmail-connector shape: direct `runs-on: [self-hosted, …]`, no
+gate job. The trade-off is deliberate — no automatic hosted fallback if the runner is
+offline, so the job queues instead of failing over.
 
 ## Runner state model (important context)
 
