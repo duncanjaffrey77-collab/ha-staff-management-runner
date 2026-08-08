@@ -5,6 +5,62 @@ live "Current State / Next Steps"; see [ISSUES.md](ISSUES.md) for the backlog.
 
 ---
 
+## 2026-08-09 — Session handoff: Actions-minutes audit outcomes (cross-repo)
+
+**Read this first if you are picking up a reset session.** The audit that started on
+2026-08-07 spanned three repos. Everything dispatched has landed; two decisions are
+parked with Duncan.
+
+### Landed and verified
+
+| Repo | Change | Evidence |
+|---|---|---|
+| `spec-mapper` | PR **#733** — deleted the `ubuntu-latest` `route` job; all four gate jobs target `[self-hosted, linux, x64, haos]` directly | Merged by Duncan 2026-08-07T22:21Z, merge commit `0b08606`. Verified live on `main` run `#31223533188`: `analyze_and_test`, `build_web`, `backend_test`, `verify_r2_acl` all on `haos-nuc-spec-mapper`; the only `UBUNTU` entries in `/timing` are the two **skipped** deploy jobs, which are not billed. |
+| `staff-management` | PR **#150** — FY date-bomb test fix | Merged 2026-08-07T07:37Z. CI green on `master` again after being red since 2026-07-18. |
+| this repo | `0c13418` — roster corrected to five runners | On `origin/main`. |
+
+### The two findings behind it
+
+1. **Hosted-minute burn was a ~4-second doorman.** The `route` / "Pick runner" job ran on
+   `ubuntu-latest` and GitHub bills hosted jobs at a **1-minute minimum, rounded up**.
+   spec-mapper: **446 runs in 30 days ≈ 446 billed minutes** for ~30 minutes of real
+   compute, purely to decide to use the free runner. `claude-gmail-connector` was already
+   doing it right — direct `self-hosted` targeting, no router, `billable: {}`.
+   **Caveat, do not restate 446 as measured:** it is derived from GitHub's documented
+   billing policy, not read from the ledger. `/timing` reports raw duration (3–6s), not
+   the billed minimum, so it *understates* short jobs. Reading real numbers needs the
+   `user` OAuth scope (`gh auth refresh -h github.com -s user`, interactive) or the
+   dashboard at https://github.com/settings/billing/usage.
+
+2. **staff-management's red CI was a date bomb, not a regression.** The test hard-coded
+   `const FY = 2026`; production derives `asOfFy` from the clock
+   (`wau-snapshot.ts:76` → `opts.asOfFy ?? fyForDate(now)`), and the AU FY rolled to 2027
+   on 2026-07-01. It hid for three weeks because every commit since was docs-only and
+   `paths-ignore` correctly skipped CI. Fixed by deriving from `fyForDate`, **not** by
+   bumping the literal (which would re-arm it for 2027-07-01).
+
+   **A frozen clock (`vi.setSystemTime`) is structurally impossible here** — the rows the
+   test needs are `@default(now())` and Prisma evaluates `now()` in the Rust query engine,
+   which vitest's fake timers cannot reach. Proven with a probe: JS frozen to 2026-03-15
+   while Prisma stamped 2026-08-07. The rationale is inline in the test so nobody retries
+   it.
+
+### Parked with Duncan — the reason this is a handoff, not a wrap-up
+
+`spec-mapper` has **no PR gate at all**: `/branches/main/protection` → 404 and
+`/rulesets` → `[]`, re-verified 2026-08-09. Duncan's own commit `9672b8a` named it —
+*"CI is not running; PR gate is ABSENT, not passing"* (spec-mapper ISSUES #53). Details
+and the two options are in [ISSUES.md](ISSUES.md); **do not act on them without his
+answer.**
+
+**Why:** the audit's minute-saving work is done; what remains changes repo policy, which
+is his call, not an agent default.
+
+**Next:** wait for the A/B + branch-protection answer. Unblocked follow-ups are listed in
+ISSUES.md and none are started.
+
+---
+
 ## 2026-08-07 — Fifth runner documented; zero-hosted-minutes routing pattern recorded
 
 **What:** A GitHub Actions minutes audit turned up a **fifth** live runner this repo's

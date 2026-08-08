@@ -29,15 +29,29 @@ that protocol operates on, not a restatement of the protocol itself.)*
 
 ### Current State
 <!-- Keep updated. What's done, what's in flight right now. -->
-Add-on on **v3.0.7**. **Five** runners live — see [Live runner roster](#live-runner-roster)
-for names, repos, and labels. Governance docs migrated to the 2026-07-18 standard. Docs audit
-2026-08-04: user-facing docs (both READMEs, translations) re-synced with the v3.0.6
-hybrid work/cache layout and the v3.0.0 legacy-field removal; two stale run-script
-comments logged to ISSUES.md (docs-only scope).
+Add-on on **v3.0.7**, unchanged since 2026-08-04 — **no add-on release is pending**.
+**Five** runners live — see [Live runner roster](#live-runner-roster) for names, repos,
+and labels. Governance docs migrated to the 2026-07-18 standard. Docs audit 2026-08-04:
+user-facing docs re-synced with the v3.0.6 hybrid work/cache layout and the v3.0.0
+legacy-field removal; two stale run-script comments logged to ISSUES.md.
+
+**Actions-minutes audit (2026-08-07) — all dispatched work landed, cross-repo:**
+- `spec-mapper` PR #733 **merged** (by Duncan, merge commit `0b08606`) — the
+  `ubuntu-latest` route job is gone; verified live on `main` (run `#31223533188`): all
+  four gate jobs on `haos-nuc-spec-mapper`, zero *executed* hosted jobs.
+- `staff-management` PR #150 **merged** — FY date-bomb test fixed; that repo's CI is
+  green again after being red since 2026-07-18.
+- This repo: roster corrected to five runners (`0c13418`, on `origin/main`).
 
 ### Next Steps
 <!-- Keep updated. The very next actions to take. -->
-None outstanding. See [ISSUES.md](ISSUES.md) for the open backlog.
+**Blocked on Duncan — two decisions, see [ISSUES.md](ISSUES.md) "spec-mapper PR gate":**
+1. Gate design — **A** (filter job + `ci-gate` aggregator, recommended) or **B**
+   (skip-shim workflow).
+2. Whether to enable branch protection on `spec-mapper` `main`. Still absent as of
+   2026-08-09 (`/branches/main/protection` → 404, `/rulesets` → `[]`).
+
+Unblocked follow-ups, all agreed-in-principle but **not started** — see ISSUES.md.
 
 ### Key Decisions
 <!-- Running list of important decisions + rationale, so they survive restarts. -->
